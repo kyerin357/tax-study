@@ -7,7 +7,7 @@ S.r=S.r||{};S.read=S.read||{};
 /* save: 이 기기에 저장 + (로그인 시) 서버로 동기화 예약. S.t = 마지막 변경 시각 */
 const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.StudySync)StudySync.changed()};
 let cur='guide',chf='all',onlyWrong=false;
-try{const h=location.hash.slice(1);if(h)cur=h}catch(e){}
+try{const h=location.hash.slice(1);if(h&&!h.includes('='))cur=h}catch(e){}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().replace(/[\s,.·~()\-→>'"]/g,'');

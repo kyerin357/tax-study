@@ -12,6 +12,7 @@
   const $ = (id) => document.getElementById(id);
 
   let sb = null, user = null, timer = null, lastSync = 0, lastPull = 0, status = 'off', errMsg = '';
+  let recovering = false;   // 재설정 메일 링크로 들어와 새 비밀번호를 정하는 중
 
   const enabled = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
   const flagKey = (uid) => 'taxstudy-synced-' + uid;
@@ -34,9 +35,10 @@
         : status === 'err' ? '오류: ' + errMsg
         : lastSync ? '마지막 동기화 ' + hhmm(lastSync) : '동기화 준비 중';
     }
-    const inForm = $('acctForm'), inInfo = $('acctInfo');
-    if (inForm) inForm.hidden = !!user;
-    if (inInfo) inInfo.hidden = !user;
+    const inForm = $('acctForm'), inInfo = $('acctInfo'), inReset = $('acctReset');
+    if (inForm) inForm.hidden = !!user || recovering;
+    if (inInfo) inInfo.hidden = !user || recovering;
+    if (inReset) inReset.hidden = !recovering;
     const em = $('acctEmail');
     if (em) em.textContent = user ? user.email : '';
   }
@@ -144,6 +146,37 @@
       dlg.close();
     });
 
+    // 비밀번호 재설정 메일 보내기
+    $('acctForgot').addEventListener('click', async () => {
+      const email = $('acctId').value.trim();
+      if (!email) { $('acctId').focus(); return say('위 칸에 가입한 이메일을 적고 다시 눌러 주세요.', true); }
+      say('메일 보내는 중…');
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      if (error) {
+        return say(/rate limit|seconds/i.test(error.message || '')
+          ? '메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도해 주세요.' : error.message, true);
+      }
+      say('재설정 메일을 보냈어요. 메일의 링크를 누르면 이 사이트에서 새 비밀번호를 정할 수 있어요. (스팸함도 확인)');
+    });
+
+    // 메일 링크로 들어온 뒤 새 비밀번호 저장
+    $('acctReset').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const p1 = $('acctNew1').value, p2 = $('acctNew2').value;
+      if (p1.length < 6) return say('비밀번호는 6자 이상이어야 해요.', true);
+      if (p1 !== p2) return say('두 칸의 비밀번호가 달라요.', true);
+      say('저장하는 중…');
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) {
+        return say(/different from the old/i.test(error.message || '')
+          ? '예전과 다른 비밀번호를 정해 주세요.' : error.message, true);
+      }
+      $('acctNew1').value = $('acctNew2').value = '';
+      recovering = false;
+      paint();
+      say('새 비밀번호로 바꿨어요. 다른 기기에서도 이 비밀번호로 로그인하세요.');
+    });
+
     $('acctNow').addEventListener('click', async () => { await pull(false); });
     $('acctOut').addEventListener('click', async () => {
       if (timer) await push();
@@ -167,8 +200,34 @@
     bindDialog();
     try { await loadScript(SDK); } catch (e) { return setStatus('err', '네트워크 연결을 확인해 주세요.'); }
     sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, storageKey: 'taxstudy-auth' }
+      auth: { persistSession: true, autoRefreshToken: true, storageKey: 'taxstudy-auth', detectSessionInUrl: false }
     });
+
+    // 메일 링크(재설정·가입 인증)로 들어온 경우: index.html이 보관해 둔 주소 조각 처리
+    if (window.__authHash) {
+      const h = new URLSearchParams(window.__authHash);
+      window.__authHash = '';
+      const dlg = $('acctDlg'), msg = $('acctMsg');
+      if (h.get('error')) {
+        msg.className = 'acct-msg bad';
+        msg.textContent = /expired|invalid/i.test(h.get('error_code') + ' ' + h.get('error_description'))
+          ? '메일 링크가 만료됐거나 이미 사용됐어요. "비밀번호를 잊었어요"를 다시 눌러 새 메일을 받아 주세요.'
+          : '메일 링크로 로그인하지 못했어요: ' + (h.get('error_description') || h.get('error'));
+        dlg.showModal();
+      } else if (h.get('access_token') && h.get('refresh_token')) {
+        const { error } = await sb.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') });
+        if (error) {
+          msg.className = 'acct-msg bad';
+          msg.textContent = '메일 링크가 만료됐어요. "비밀번호를 잊었어요"를 다시 눌러 주세요.';
+          dlg.showModal();
+        } else if (h.get('type') === 'recovery') {
+          recovering = true;
+          msg.textContent = '';
+          dlg.showModal();
+        }
+      }
+    }
+
     const { data } = await sb.auth.getSession();
     user = data.session ? data.session.user : null;
     paint();

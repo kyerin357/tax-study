@@ -31,6 +31,13 @@
     <label>이메일<input class="inp" id="acctId" type="email" autocomplete="username" required></label>
     <label>비밀번호<input class="inp" id="acctPw" type="password" autocomplete="current-password" minlength="6" required></label>
     <div class="row"><button class="btn pri" type="submit" value="login">로그인</button><button class="btn" type="submit" value="signup">처음이면 가입</button></div>
+    <button class="linkbtn" id="acctForgot" type="button">비밀번호를 잊었어요</button>
+  </form>
+  <form id="acctReset" hidden>
+    <p class="lead">새로 쓸 비밀번호를 정해 주세요. 저장하면 모든 기기에서 이 비밀번호로 로그인해요.</p>
+    <label>새 비밀번호 (6자 이상)<input class="inp" id="acctNew1" type="password" autocomplete="new-password" minlength="6" required></label>
+    <label>한 번 더<input class="inp" id="acctNew2" type="password" autocomplete="new-password" minlength="6" required></label>
+    <div class="row"><button class="btn pri" type="submit">새 비밀번호 저장</button></div>
   </form>
   <div id="acctInfo" hidden>
     <p><b id="acctEmail"></b> 으로 로그인됨</p>
@@ -41,6 +48,8 @@
   <p class="acct-msg" id="acctMsg" role="status"></p>
 </dialog>
 
+<script>/* 비밀번호 재설정·인증 메일 링크(#access_token=… / #error=…)는 app.js가 주소를 바꾸기 전에 따로 보관 */
+window.__authHash=/(^|[#&])(access_token|error)=/.test(location.hash)?location.hash.slice(1):'';</script>
 <script src="js/config.js"></script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>

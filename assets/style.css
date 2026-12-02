@@ -119,3 +119,4 @@ html{scroll-padding-top:72px}
 .acct-dlg .inp{width:100%;color:var(--ink)}
 .acct-msg{margin:10px 0 0;font-size:14px;min-height:1em}.acct-msg.bad{color:var(--no)}
 .acct-msg:empty{display:none}
+.linkbtn{display:inline-block;margin-top:12px;border:0;background:none;padding:4px 0;cursor:pointer;color:var(--pen);font-size:14px;text-decoration:underline;text-underline-offset:3px}
