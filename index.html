@@ -1,35 +1,49 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>세법총론 기말 스터디</title>
-<meta name="description" content="세법총론 기말고사 대비 – 국세기본법 제6~8장, 상속세·증여세 요약노트, 암기카드, 퀴즈, 계산연습">
+<title>세법총론 기말 스터디룸</title>
+<meta name="description" content="국세기본법 6~8장(환급·조세구제·납세자 권리)과 상속세및증여세법 1~2장 기말 대비 스터디룸">
+<meta name="theme-color" content="#C6DBDA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-<script>
-  try { var t = localStorage.getItem('sl:theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
-</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">세법총론 기말 스터디<small>국세기본법 6~8장 · 상속세 · 증여세</small></div>
-    <div class="spacer"></div>
-    <button class="icon-btn" id="themeBtn" title="화면 모드 전환" aria-label="화면 모드 전환">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-    </button>
-    <button class="user-chip" id="userBtn">로그인</button>
+<header class="band"><div class="wrap">
+<div class="topline"><button class="acct" id="acct" type="button" hidden>로그인 · 기기 연동</button></div>
+<h1>세법총론 기말 스터디룸</h1>
+<p class="sub">국세기본법 6~8장(환급·조세구제·납세자 권리)과 상속세및증여세법 1~2장. 책을 처음 보는 사람도 1단계부터 순서대로 따라오면 시험 문제까지 풀 수 있게 짰어요.</p>
+<div class="road" id="road"></div>
+</div></header>
+<nav class="tabs"><div class="scroll" id="tabs"></div></nav>
+<main class="band"><div class="wrap">
+<div class="chips" id="chips"></div>
+<div id="view"></div>
+</div></main>
+
+<dialog class="acct-dlg" id="acctDlg" aria-labelledby="acctTitle">
+  <div class="acct-head"><h3 id="acctTitle">폰·컴퓨터 진도 연동</h3><button class="btn sm" id="acctClose" type="button" aria-label="닫기">닫기</button></div>
+  <form id="acctForm">
+    <p class="lead">같은 계정으로 로그인한 기기끼리 읽음 표시·정답 기록·오답노트가 이어져요.</p>
+    <label>이메일<input class="inp" id="acctId" type="email" autocomplete="username" required></label>
+    <label>비밀번호<input class="inp" id="acctPw" type="password" autocomplete="current-password" minlength="6" required></label>
+    <div class="row"><button class="btn pri" type="submit" value="login">로그인</button><button class="btn" type="submit" value="signup">처음이면 가입</button></div>
+  </form>
+  <div id="acctInfo" hidden>
+    <p><b id="acctEmail"></b> 으로 로그인됨</p>
+    <p class="lead" id="acctStatus"></p>
+    <div class="row"><button class="btn pri" id="acctNow" type="button">지금 동기화</button><button class="btn" id="acctOut" type="button">로그아웃</button></div>
+    <p class="lead" style="margin-top:12px">로그아웃해도 이 기기의 기록은 남아요.</p>
   </div>
-  <nav class="tabs" id="tabs"></nav>
-</header>
-<main id="app"></main>
-<nav class="bottom-nav" id="bottomNav"></nav>
+  <p class="acct-msg" id="acctMsg" role="status"></p>
+</dialog>
 
 <script src="js/config.js"></script>
-<script src="js/data/summary.js"></script>
-<script src="js/data/cards.js"></script>
-<script src="js/data/quiz.js"></script>
-<script src="js/data/calc.js"></script>
+<script src="js/data.js"></script>
 <script src="js/app.js"></script>
+<script src="js/sync.js"></script>
 </body>
 </html>

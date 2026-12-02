@@ -1,100 +1,66 @@
-# 세법총론 기말 스터디
+# 세법총론 기말 스터디룸
 
-기말고사 범위(국세기본법 제6~8장, 상속세 및 증여세법 제1~2장)를 공부하는 웹사이트입니다.
+국세기본법 6~8장(환급·조세구제·납세자 권리)과 상속세및증여세법 1~2장 기말 대비 사이트입니다.
+개념 노트 → 빈칸·OX → 단답형 → 객관식 → 계산 → 실전 함정 → ∞ 무한 연습 → 오답노트 순서로 공부합니다.
 
-| 메뉴 | 내용 |
-|---|---|
-| 요약노트 | 장별 핵심 정리 (표 · 계산구조 · 숫자 강조) |
-| 암기카드 | 148장 – 숫자·요건·기한, "알아요/모르겠어요" 기록 |
-| 퀴즈 | 오지선다 45문항 + 단답형 74문항 (교재 연습문제 포함), 즉시 채점·해설 |
-| 계산연습 | 상속세·증여세 계산 18문제, 단계별 풀이 |
-| 오답노트 | 최근에 틀린 문제 모음, 다시 풀기 |
-| 선생님 | 학생별 점수·정답률·오답, 많이 틀린 문항, CSV 내려받기, 실시간 갱신 |
+- 주소: https://kyerin357.github.io/tax-study/
+- 로그인하지 않아도 모든 기능을 쓸 수 있습니다 (기록은 그 기기에만 저장).
+- 오른쪽 위 **로그인 · 기기 연동**으로 로그인하면 폰과 컴퓨터 사이에 읽음 표시·정답 기록·오답노트가 이어집니다.
 
-빌드 과정이 없습니다. HTML · CSS · JavaScript 파일 그대로 올리면 됩니다.
+빌드 과정이 없습니다. 파일을 그대로 올리면 됩니다.
 
 ```
 study-site/
 ├─ index.html
 ├─ assets/style.css
-├─ js/config.js        ← Supabase 주소·키 입력
-├─ js/app.js           ← 화면·채점·저장 로직
-├─ js/data/            ← 학습 내용 (고치기 쉬움)
-│   ├─ summary.js      요약노트
-│   ├─ cards.js        암기카드
-│   ├─ quiz.js         퀴즈
-│   └─ calc.js         계산문제
-└─ supabase/schema.sql ← 데이터베이스 설정
+├─ js/config.js     ← Supabase 주소·공개 키
+├─ js/data.js       ← 학습 내용 (노트·문항)
+├─ js/app.js        ← 화면·채점 로직
+├─ js/sync.js       ← 로그인·기기 간 동기화
+└─ supabase/schema.sql
 ```
 
 ---
 
-## 1. 내 컴퓨터에서 보기
+## 1. Supabase 설정 (처음 한 번)
 
-`study-site` 폴더에서:
+1. https://supabase.com 대시보드에서 이 프로젝트(`xqmpltsfpawwdnncnjlb`)를 엽니다.
+2. **SQL Editor** → `supabase/schema.sql` 내용을 전부 붙여넣고 **Run**.
+   `study_state` 테이블이 생깁니다. 계정마다 한 줄에 기록 전체를 저장하고, 본인만 읽고 쓸 수 있습니다.
+3. **Authentication → URL Configuration**의 Site URL을 `https://kyerin357.github.io/tax-study/` 로 둡니다.
+4. 계정: 이전 버전에서 가입한 계정이 있으면 그대로 로그인하면 됩니다. 없으면 사이트에서 **처음이면 가입**.
+   (Authentication → Sign In / Providers → Email의 *Confirm email*이 켜져 있으면 가입 후 메일의 링크를 눌러야 합니다.)
+
+`js/config.js`의 키는 공개용(publishable) 키라 GitHub에 올라가도 괜찮습니다. `service_role`/`secret` 키는 절대 넣지 마세요.
+
+## 2. 동기화 방식
+
+- 문제를 풀거나 "다 읽었어요"를 누르면 1.5초 뒤 서버에 저장됩니다.
+- 다른 앱에 갔다가 돌아오거나 창을 다시 누르면, 다른 기기에서 더 최근에 바꾼 기록이 있으면 받아옵니다. 열어 둔 상태에서는 1분마다 확인합니다.
+- 두 기기 중 **더 나중에 바꾼 쪽**이 이깁니다. 그래서 폰과 컴퓨터를 **동시에** 오프라인으로 쓰고 나중에 연결하면 한쪽 기록이 덮일 수 있습니다.
+- 한 기기에서 이 계정으로 **처음** 로그인할 때는 그 기기에 있던 기록과 서버 기록을 합칩니다. 로그인 전에 풀었던 것도 사라지지 않습니다.
+
+## 3. 내 컴퓨터에서 보기
 
 ```powershell
 python -m http.server 8765
 ```
 
-브라우저에서 http://localhost:8765 를 엽니다. (index.html을 더블클릭해서 열어도 동작합니다.)
+http://localhost:8765 을 엽니다.
 
-Supabase 설정 전에는 **로컬 모드**로 동작합니다. 기록은 각자 브라우저에만 저장됩니다.
+## 4. 배포 (GitHub Pages)
 
----
+이미 `main` 브랜치의 루트에서 GitHub Pages로 배포되고 있습니다. 고친 뒤:
 
-## 2. Supabase 설정 (점수 저장 · 선생님 화면)
+```powershell
+git add -A
+git commit -m "수정 내용"
+git push
+```
 
-1. https://supabase.com 에서 무료 프로젝트를 만듭니다. (지역은 Northeast Asia (Seoul) 추천)
-2. 왼쪽 메뉴 **SQL Editor** → `supabase/schema.sql` 내용을 전부 붙여넣고 **Run**.
-3. **Project Settings → API**에서 두 값을 복사해 `js/config.js`에 넣습니다.
-   - `Project URL` → `SUPABASE_URL`
-   - `anon public` 키 (또는 `publishable` 키) → `SUPABASE_ANON_KEY`
-   - ⚠️ `service_role` / `secret` 키는 절대 넣지 마세요.
-4. (선택) **Authentication → Sign In / Providers → Email**에서 *Confirm email*을 끄면, 학생이 인증 메일 없이 바로 가입·로그인할 수 있습니다. 켜 두면 가입 후 메일의 링크를 눌러야 합니다.
-5. **Authentication → URL Configuration**의 Site URL을 배포 주소(아래 3번)로 바꿉니다. 인증 메일 링크가 이 주소로 연결됩니다.
-6. **선생님 계정 지정**: 선생님이 사이트에서 먼저 회원가입한 뒤, SQL Editor에서 실행합니다.
-   ```sql
-   update public.profiles set role = 'teacher'
-     where id = (select id from auth.users where email = '선생님이메일@example.com');
-   ```
-   다시 로그인하면 상단에 **선생님** 탭이 생깁니다.
+1~2분 뒤 사이트에 반영됩니다.
 
-### 보안 구조
-- 학생은 **자기 기록만** 보고 쓸 수 있습니다. (Row Level Security)
-- 선생님(`role = 'teacher'`)만 전체 학생의 기록을 볼 수 있습니다.
-- 학생이 스스로 선생님 권한으로 바꿀 수 없습니다. (profiles에 update 정책 없음)
+## 5. 내용 고치기
 
----
-
-## 3. 배포 (GitHub Pages, 무료)
-
-1. GitHub에서 새 저장소를 만듭니다.
-2. **`study-site` 폴더 안의 파일만** 올립니다. 교재 PDF 같은 원본 파일은 올리지 마세요.
-   ```powershell
-   cd study-site
-   git init
-   git add .
-   git commit -m "세법총론 기말 스터디"
-   git branch -M main
-   git remote add origin https://github.com/<아이디>/<저장소이름>.git
-   git push -u origin main
-   ```
-3. 저장소 **Settings → Pages** → Source: *Deploy from a branch*, Branch: `main` / `(root)` → Save.
-4. 1~2분 뒤 `https://<아이디>.github.io/<저장소이름>/` 주소로 열립니다. 이 링크를 학생과 선생님에게 공유하세요.
-
-Netlify를 쓰려면 https://app.netlify.com/drop 에 `study-site` 폴더를 끌어다 놓으면 바로 배포됩니다.
-
-> 참고: GitHub 무료 계정에서 Pages를 쓰려면 저장소가 공개(public)여야 합니다. 교재 내용이 들어 있으므로, 수업 참여자에게만 링크를 공유하는 것을 권장합니다.
-
----
-
-## 4. 내용 고치기
-
-- 문제 추가: `js/data/quiz.js`에 같은 형식으로 한 줄 추가
-  - 오지선다: `{ id: '고유ID', ch: 'inh', type: 'mcq', q: '질문', o: ['①','②','③','④','⑤'], a: 정답번호(0부터), exp: '해설' }`
-  - 단답형: `{ id: '고유ID', ch: 'gift', type: 'short', q: '질문', a: ['정답', '허용답안'], exp: '해설' }`
-  - 금액 답은 `'5억원'` 하나만 적어도 `500,000,000`, `5억` 등이 모두 정답 처리됩니다.
-- 장 ID: `gb6` 국세환급금 · `gb7` 조세구제 · `gb8` 납세자의 권리 · `inh` 상속세 · `gift` 증여세
-- **id는 바꾸지 마세요.** 저장된 점수가 id로 연결되어 있습니다.
-- 수정 후 GitHub에 push하면 1~2분 뒤 모두에게 반영됩니다.
+- 문항은 `js/data.js`에 있습니다 (`FILL` 빈칸, `OX`, `SH` 단답, `MC` 객관식, `CA` 계산, `TR` 실전 함정, `NOTES` 개념 노트).
+- 저장된 기록은 **문항 순서**(`f0`, `o3`, `s12` …)로 연결되어 있습니다. 새 문항은 **각 배열의 맨 끝에** 추가하고, 중간 문항은 지우거나 순서를 바꾸지 마세요.

@@ -10,5 +10,5 @@
 window.APP_CONFIG = {
   SUPABASE_URL: 'https://xqmpltsfpawwdnncnjlb.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_8FawUnLJ1AV6P31Sj1gP6g_3ceKkqjv',
-  COURSE_NAME: '세법총론 기말고사'
+  COURSE_NAME: '세법총론 기말 스터디룸'
 };
