@@ -3,7 +3,9 @@
    PICTURE: 첫 화면의 6색 스티커 노선도가 진도만큼 채워짐
    COLOUR and TYPE: 민트 #C6DBDA · 핑크 #FEE1E8 · 피치 #FED7C3 · 버터 #F6EAC2 · 라일락 #ECD5E3 / 에스코어 드림 5 Medium
    LAYOUT: 민트 헤더(노선도) → 고정 탭 → 단원 칩 → 한 열 카드 */
-@font-face{font-family:"S-Core Dream";font-weight:500;src:local("S-Core Dream 5 Medium"),local("SCDream5"),local("S-CoreDream-5Medium"),local("에스코어 드림 5 Medium")}
+/* 에스코어 드림: 기기에 설치돼 있으면 그걸 쓰고, 없으면(폰 등) 웹폰트를 받아서 씀 */
+@font-face{font-family:"S-Core Dream";font-weight:500;font-display:swap;src:local("S-Core Dream 5 Medium"),local("SCDream5"),local("S-CoreDream-5Medium"),local("에스코어 드림 5 Medium"),url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff") format("woff")}
+@font-face{font-family:"S-Core Dream";font-weight:700;font-display:swap;src:local("S-Core Dream 6 Bold"),local("SCDream6"),local("S-CoreDream-6Bold"),local("에스코어 드림 6 Bold"),url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff") format("woff")}
 :root{color-scheme:light dark;
 --mint:#C6DBDA;--pink:#FEE1E8;--peach:#FED7C3;--butter:#F6EAC2;--lilac:#ECD5E3;
 --bg:light-dark(#fffdfb,#1b1d21);--ink:light-dark(#2f3437,#ecebea);--mute:light-dark(#6c7275,#a9adb0);
