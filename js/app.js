@@ -18,12 +18,14 @@ function parseKR(str){let s=String(str).replace(/[,\s원]/g,'');if(!s)return NaN
  if(s){const v=parseFloat(s);if(isNaN(v))return NaN;t+=v}return Math.round(t)}
 
 /* 항목 목록 */
+/* 시험범위 밖으로 숨긴 문항(data.js의 HIDDEN). 번호는 그대로 두고 목록에서만 뺌 → 기존 기록 유지 */
+const OUT=new Set(typeof HIDDEN!=='undefined'?HIDDEN:[]);const keep=x=>!OUT.has(x.id);
 const ITEMS={
- fill:[...FILL.map((d,i)=>({id:'f'+i,k:'fill',c:d[0],d})),...OX.map((d,i)=>({id:'o'+i,k:'ox',c:d[0],d}))],
- short:SH.map((d,i)=>({id:'s'+i,k:'short',c:d[0],d})),
- mcq:MC.map((d,i)=>({id:'m'+i,k:'mcq',c:d[0],d})),
- calc:CA.map((d,i)=>({id:'c'+i,k:'calc',c:d[0],d})),
- trap:TR.map((d,i)=>({id:'t'+i,k:'trap',c:d[0],d}))};
+ fill:[...FILL.map((d,i)=>({id:'f'+i,k:'fill',c:d[0],d})),...OX.map((d,i)=>({id:'o'+i,k:'ox',c:d[0],d}))].filter(keep),
+ short:SH.map((d,i)=>({id:'s'+i,k:'short',c:d[0],d})).filter(keep),
+ mcq:MC.map((d,i)=>({id:'m'+i,k:'mcq',c:d[0],d})).filter(keep),
+ calc:CA.map((d,i)=>({id:'c'+i,k:'calc',c:d[0],d})).filter(keep),
+ trap:TR.map((d,i)=>({id:'t'+i,k:'trap',c:d[0],d})).filter(keep)};
 const BYID={};for(const k in ITEMS)for(const it of ITEMS[k])BYID[it.id]=it;
 const NOTEIDS=[];for(const c in NOTES)NOTES[c].forEach((_,i)=>NOTEIDS.push(c+i));
 
@@ -56,8 +58,8 @@ function taxR(t){t=Math.max(0,t);if(t<=1e8)return t*.1;if(t<=5e8)return 1e7+(t-1
 function taxSteps(t){if(t<=1e8)return `${fmt(t)} × 10%`;if(t<=5e8)return `1천만 + (${fmt(t)} − 1억) × 20%`;if(t<=1e9)return `9천만 + (${fmt(t)} − 5억) × 30%`;if(t<=3e9)return `2억4천만 + (${fmt(t)} − 10억) × 40%`;return `10억4천만 + (${fmt(t)} − 30억) × 50%`}
 
 /* 문장 은행: OX + 실전 선지 → 참/거짓 문장 */
-const BANK=(()=>{const m=new Map();for(const s of [...OX.map(o=>({c:o[0],t:o[1],a:!!o[2],e:o[3]})),
- ...TR.filter(t=>!t[1].includes('고르면')).flatMap(t=>t[2].filter(o=>/[.다]$/.test(o[0].trim())).map(o=>({c:t[0],t:o[0],a:o[1].startsWith('O'),e:o[1].replace(/^[OX]\.\s*/,'')})))]){const p=m.get(s.t);if(!p||(s.e||'').length>(p.e||'').length)m.set(s.t,s)}return [...m.values()]})();
+const BANK=(()=>{const m=new Map();for(const s of [...OX.filter((_,i)=>!OUT.has('o'+i)).map(o=>({c:o[0],t:o[1],a:!!o[2],e:o[3]})),
+ ...TR.filter((t,i)=>!OUT.has('t'+i)&&!t[1].includes('고르면')).flatMap(t=>t[2].filter(o=>/[.다]$/.test(o[0].trim())).map(o=>({c:t[0],t:o[0],a:o[1].startsWith('O'),e:o[1].replace(/^[OX]\.\s*/,'')})))]){const p=m.get(s.t);if(!p||(s.e||'').length>(p.e||'').length)m.set(s.t,s)}return [...m.values()]})();
 
 /* 계산 템플릿 */
 const CT=[
@@ -129,7 +131,7 @@ function genMC(){const cs=chf==='all'?Object.keys(CH):[chf];for(let t=0;t<10;t++
  if(neg&&T.length>=4&&F.length>=1||!neg&&F.length>=4&&T.length>=1){const set=shuf(neg?[F[0],...T.slice(0,4)]:[T[0],...F.slice(0,4)]);
   return{k:'trap',c,d:[c,neg?`${CH[c]}에 관한 설명으로 <u>옳지 않은</u> 것은?`:`${CH[c]}에 관한 설명으로 <u>옳은</u> 것은?`,set.map(s=>[s.t,(s.a?'O. ':'X. ')+(s.e||'')]),set.findIndex(s=>s.a!==neg)]}}}return genOX()}
 function genCalc(){const L=[...CT,...MT].filter(t=>chOk(t.c));if(!L.length)return null;const t=pick(L);if(MT.includes(t))return t.f();const x=t.f();return{k:'calc',c:t.c,d:[t.c,x.t,x.q,R0(x.a),x.tol||0,x.h,x.s]}}
-function genFill(){const P=FILL.filter(f=>chOk(f[0]));const f=pick(P);return{k:'fill',c:f[0],d:f}}
+function genFill(){const P=FILL.filter((f,i)=>!OUT.has('f'+i)&&chOk(f[0]));const f=pick(P);return{k:'fill',c:f[0],d:f}}
 function gen(){let m=gmode;if(m==='mix')m=pick(['ox','mc','mc','calc','calc','fill']);let it=m==='ox'?genOX():m==='mc'?genMC():m==='calc'?genCalc():genFill();if(!it)it=genMC();it.id='g'+(++GN);it.gen=1;BYID[it.id]=it;return it}
 
 function infView(){S.gs=S.gs||{n:0,o:0,st:0,best:0};const g=S.gs;if(!GEN)GEN=gen();
@@ -249,9 +251,9 @@ ${[['환급','30일','환급금 결정일부터 지급 기한'],['환급','20만
 ['상속','5천만','자녀공제·연로자공제(65세)'],['상속','1천만 × 연수','미성년자(19세까지)·장애인(기대여명)'],['상속','5억 ~ 30억','배우자공제, 분할기한 9개월'],['상속','20%, 2천만, 2억','금융재산공제'],['상속','6억, 10년','동거주택공제'],
 ['상속','300/400/600억','가업상속(10/20/30년)'],['상속','30억','영농상속 한도'],['상속','6개월(9개월)','신고기한(외국)'],['상속','30% / 40%','세대생략 할증'],['상속','3%','신고세액공제'],['상속','1천만 / 2천만','분납 / 연부연납·물납 기준'],['상속','10년','연부연납(일반), 단기재상속'],
 ['증여','3개월','신고기한'],['증여','6억 / 5천만 / 2천만 / 1천만','배우자 / 직계 / 미성년 / 기타친족 공제'],['증여','1억, 2년','혼인·출산공제'],['증여','10년, 1천만','동일인 합산'],['증여','3개월','반환 시 반환분 비과세 기한'],
-['증여','4.6%, 1천만','금전 무상대출'],['증여','2%, 5년, 1억','부동산 무상사용'],['증여','Min(30%, 3억)','특수관계 저가양수'],['증여','30% → −3억','비특수관계 저가양수'],['증여','Min(30%, 1억)','전환사채'],['증여','3년','간접양도 증여추정'],['증여','50만원','과세최저한']].map(r=>`<tr><td>${r[0]}</td><td class="num"><mark>${r[1]}</mark></td><td>${r[2]}</td></tr>`).join('')}
+['증여','4.6%, 1천만','금전 무상대출'],['증여','2%, 5년, 1억','부동산 무상사용'],['증여','Min(30%, 3억)','특수관계 저가양수'],['증여','30% → −3억','비특수관계 저가양수'],['증여','50만원','과세최저한'],['평가','전후 6개월 / 전 6~후 3개월','시가 평가기간(상속 / 증여)'],['평가','12%','임대 부동산 환산'],['평가','2개월','상장주식 전후 평균'],['평가','3 : 2 (2 : 3), 80%','비상장주식(부동산과다 50%)'],['평가','10%','순손익가치 환원율'],['평가','20%','최대주주 할증'],['평가','× 20','무기정기금']].map(r=>`<tr><td>${r[0]}</td><td class="num"><mark>${r[1]}</mark></td><td>${r[2]}</td></tr>`).join('')}
 </tbody></table>
-<p class="lead" style="margin-top:14px">교재 표현을 따랐어요(예: 체납처분비 = 현행 강제징수비). 문항은 업로드한 기말 범위 PDF 내용으로만 만들었습니다.</p>
+<p class="lead" style="margin-top:14px">교재 표현을 따랐어요(예: 체납처분비 = 현행 강제징수비). 문항은 기말 범위 PDF와 교재 3장(재산평가)으로 만들었고, 시험범위 공지에 따라 증여추정·증여의제와 범위 밖 변칙거래(합병·증자·전환사채 등)는 뺐습니다.</p>
 <div class="row"><button class="btn pri" data-go="note">1단계 개념 노트로 시작</button></div>`}
 
 /* 동기화 모듈이 쓰는 창구: 현재 상태 읽기 / 다른 기기의 상태로 바꾸기 */
